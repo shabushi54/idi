@@ -1,0 +1,1378 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ระบบอนุมัติวัสดุของงานก่อสร้าง</title>
+  <meta name="description" content="ระบบอนุมัติวัสดุของงานก่อสร้าง - จัดการและอนุมัติรายการวัสดุก่อสร้างอย่างมีประสิทธิภาพ" />
+
+  <!-- Google Fonts - Sarabun -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS v3 Play CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sarabun: ['Sarabun', 'sans-serif'],
+          },
+          colors: {
+            primary: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              200: '#c7d2fe',
+              300: '#a5b4fc',
+              400: '#818cf8',
+              500: '#6366f1',
+              600: '#4f46e5',
+              700: '#4338ca',
+              800: '#3730a3',
+              900: '#312e81',
+              950: '#1e1b4b',
+            },
+            accent: {
+              50: '#f0fdfa',
+              100: '#ccfbf1',
+              200: '#99f6e4',
+              300: '#5eead4',
+              400: '#2dd4bf',
+              500: '#14b8a6',
+              600: '#0d9488',
+              700: '#0f766e',
+              800: '#115e59',
+              900: '#134e4a',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- SweetAlert2 -->
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <style>
+    * { font-family: 'Sarabun', sans-serif; }
+
+    /* Custom scrollbar */
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: #f1f5f9; }
+    ::-webkit-scrollbar-thumb { background: #94a3b8; border-radius: 3px; }
+    ::-webkit-scrollbar-thumb:hover { background: #64748b; }
+
+    /* Animated gradient background */
+    .hero-gradient {
+      background: linear-gradient(135deg, #312e81 0%, #4f46e5 30%, #6366f1 50%, #0d9488 80%, #14b8a6 100%);
+      background-size: 200% 200%;
+      animation: gradientShift 8s ease infinite;
+    }
+    @keyframes gradientShift {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    /* Card hover effect */
+    .card-hover {
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .card-hover:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 20px 40px -12px rgba(99, 102, 241, 0.25);
+    }
+
+    /* Stat card shimmer */
+    .stat-card {
+      position: relative;
+      overflow: hidden;
+    }
+    .stat-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: -100%;
+      width: 100%; height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.08), transparent);
+      transition: left 0.5s;
+    }
+    .stat-card:hover::before {
+      left: 100%;
+    }
+
+    /* Gradient buttons */
+    .btn-gradient-primary {
+      background: linear-gradient(135deg, #4f46e5, #6366f1, #818cf8);
+      background-size: 200% 200%;
+      transition: all 0.3s ease;
+    }
+    .btn-gradient-primary:hover {
+      background-position: 100% 0;
+      box-shadow: 0 8px 25px -5px rgba(99, 102, 241, 0.5);
+      transform: translateY(-1px);
+    }
+
+    .btn-gradient-success {
+      background: linear-gradient(135deg, #059669, #10b981, #34d399);
+      background-size: 200% 200%;
+      transition: all 0.3s ease;
+    }
+    .btn-gradient-success:hover {
+      background-position: 100% 0;
+      box-shadow: 0 8px 25px -5px rgba(16, 185, 129, 0.5);
+      transform: translateY(-1px);
+    }
+
+    .btn-gradient-danger {
+      background: linear-gradient(135deg, #dc2626, #ef4444, #f87171);
+      background-size: 200% 200%;
+      transition: all 0.3s ease;
+    }
+    .btn-gradient-danger:hover {
+      background-position: 100% 0;
+      box-shadow: 0 8px 25px -5px rgba(239, 68, 68, 0.5);
+      transform: translateY(-1px);
+    }
+
+    /* Badge pulse animation */
+    .badge-pending { animation: pulseBadge 2s ease-in-out infinite; }
+    @keyframes pulseBadge {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.7; }
+    }
+
+    /* Glassmorphism modal */
+    .glass-modal {
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+    }
+
+    /* Loading spinner */
+    .spinner {
+      border: 3px solid #e2e8f0;
+      border-top: 3px solid #6366f1;
+      border-radius: 50%;
+      width: 40px; height: 40px;
+      animation: spin 0.8s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* Fade in animation */
+    .fade-in {
+      animation: fadeIn 0.5s ease-out;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Slide up animation for cards */
+    .slide-up {
+      animation: slideUp 0.4s ease-out forwards;
+    }
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Footer gradient */
+    .footer-gradient {
+      background: linear-gradient(135deg, #1e1b4b 0%, #312e81 50%, #1e1b4b 100%);
+    }
+
+    /* Status badge styles */
+    .status-pending {
+      background: linear-gradient(135deg, #fef3c7, #fde68a);
+      color: #92400e;
+      border: 1px solid #f59e0b;
+    }
+    .status-approved {
+      background: linear-gradient(135deg, #d1fae5, #a7f3d0);
+      color: #065f46;
+      border: 1px solid #10b981;
+    }
+    .status-rejected {
+      background: linear-gradient(135deg, #fee2e2, #fecaca);
+      color: #991b1b;
+      border: 1px solid #ef4444;
+    }
+
+    /* Floating action btn */
+    .fab {
+      box-shadow: 0 8px 30px rgba(99, 102, 241, 0.4);
+      transition: all 0.3s ease;
+    }
+    .fab:hover {
+      transform: scale(1.1) rotate(90deg);
+      box-shadow: 0 12px 40px rgba(99, 102, 241, 0.6);
+    }
+    
+    /* File Drop Zone */
+    .drop-zone {
+      border: 2px dashed #cbd5e1;
+      transition: all 0.3s ease;
+    }
+    .drop-zone.dragover {
+      background-color: #eef2ff;
+      border-color: #6366f1;
+    }
+  </style>
+</head>
+
+<body class="bg-slate-50 min-h-screen flex flex-col font-sarabun text-slate-800">
+
+  <!-- ==================== HEADER ==================== -->
+  <header class="hero-gradient text-white shadow-2xl">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between py-5">
+        <!-- Logo & Title -->
+        <div class="flex items-center gap-3">
+          <div class="bg-white/20 backdrop-blur-sm p-3 rounded-2xl">
+            <i data-lucide="hard-hat" class="w-8 h-8 text-white"></i>
+          </div>
+          <div>
+            <h1 class="text-xl sm:text-2xl font-bold tracking-tight">ระบบอนุมัติวัสดุ</h1>
+            <p class="text-indigo-200 text-xs sm:text-sm font-light">Construction Material Approval System</p>
+          </div>
+        </div>
+        <!-- Header Actions -->
+        <div class="flex items-center gap-2">
+          <button onclick="toggleRole()" id="btn-role"
+            class="flex items-center gap-2 bg-white/15 hover:bg-white/25 backdrop-blur-sm px-4 py-2.5 rounded-xl transition-all text-sm font-medium">
+            <i data-lucide="user" id="role-icon" class="w-4 h-4"></i>
+            <span class="hidden sm:inline" id="role-text">ผู้ใช้ทั่วไป</span>
+          </button>
+          <button onclick="openSettings()" id="btn-settings"
+            class="flex items-center gap-2 bg-white/15 hover:bg-white/25 backdrop-blur-sm px-4 py-2.5 rounded-xl transition-all text-sm font-medium">
+            <i data-lucide="settings" class="w-4 h-4"></i>
+            <span class="hidden sm:inline">ตั้งค่า</span>
+          </button>
+          <div id="connection-badge" class="flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium bg-amber-500/20 text-amber-200">
+            <span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+            <span class="hidden sm:inline">Mock Mode</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN CONTENT ==================== -->
+  <main class="flex-1 max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-8">
+
+    <!-- Dashboard Stats -->
+    <section id="dashboard" class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8 fade-in">
+      <!-- Total -->
+      <div class="stat-card bg-gradient-to-br from-slate-700 to-slate-900 text-white rounded-2xl p-5 shadow-lg card-hover cursor-default" onclick="filterByStatus('all')">
+        <div class="flex items-center justify-between mb-3">
+          <div class="bg-white/15 p-2.5 rounded-xl"><i data-lucide="layers" class="w-5 h-5"></i></div>
+          <span class="text-3xl font-extrabold" id="stat-total">0</span>
+        </div>
+        <p class="text-slate-300 text-sm font-medium">รายการทั้งหมด</p>
+      </div>
+      <!-- Pending -->
+      <div class="stat-card bg-gradient-to-br from-amber-500 to-orange-600 text-white rounded-2xl p-5 shadow-lg card-hover cursor-pointer" onclick="filterByStatus('รออนุมัติ')">
+        <div class="flex items-center justify-between mb-3">
+          <div class="bg-white/15 p-2.5 rounded-xl"><i data-lucide="clock" class="w-5 h-5"></i></div>
+          <span class="text-3xl font-extrabold" id="stat-pending">0</span>
+        </div>
+        <p class="text-amber-100 text-sm font-medium">รออนุมัติ</p>
+      </div>
+      <!-- Approved -->
+      <div class="stat-card bg-gradient-to-br from-emerald-500 to-teal-600 text-white rounded-2xl p-5 shadow-lg card-hover cursor-pointer" onclick="filterByStatus('อนุมัติแล้ว')">
+        <div class="flex items-center justify-between mb-3">
+          <div class="bg-white/15 p-2.5 rounded-xl"><i data-lucide="check-circle" class="w-5 h-5"></i></div>
+          <span class="text-3xl font-extrabold" id="stat-approved">0</span>
+        </div>
+        <p class="text-emerald-100 text-sm font-medium">อนุมัติแล้ว</p>
+      </div>
+      <!-- Rejected -->
+      <div class="stat-card bg-gradient-to-br from-rose-500 to-red-600 text-white rounded-2xl p-5 shadow-lg card-hover cursor-pointer" onclick="filterByStatus('ไม่อนุมัติ')">
+        <div class="flex items-center justify-between mb-3">
+          <div class="bg-white/15 p-2.5 rounded-xl"><i data-lucide="x-circle" class="w-5 h-5"></i></div>
+          <span class="text-3xl font-extrabold" id="stat-rejected">0</span>
+        </div>
+        <p class="text-rose-100 text-sm font-medium">ไม่อนุมัติ</p>
+      </div>
+    </section>
+
+    <!-- Toolbar: Search + Filters + Add Button -->
+    <section class="bg-white rounded-2xl shadow-lg border border-slate-100 p-5 mb-6 fade-in">
+      <div class="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center">
+        <!-- Search -->
+        <div class="relative flex-1">
+          <i data-lucide="search" class="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400"></i>
+          <input type="text" id="search-input" placeholder="ค้นหาวัสดุ, ผู้ขอ, หน่วยงาน..."
+            class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 focus:border-primary-500 focus:ring-2 focus:ring-primary-200 outline-none transition-all text-sm"
+            oninput="renderMaterials()" />
+        </div>
+        <!-- Agency Filter -->
+        <select id="filter-agency" onchange="renderMaterials()"
+          class="px-4 py-2.5 rounded-xl border border-slate-200 focus:border-primary-500 focus:ring-2 focus:ring-primary-200 outline-none text-sm bg-white cursor-pointer">
+          <option value="all">ทุกหน่วยงาน</option>
+          <option value="ผู้รับจ้าง">ผู้รับจ้าง</option>
+          <option value="ผู้ควบคุมงาน">ผู้ควบคุมงาน</option>
+        </select>
+        <!-- Status Filter -->
+        <select id="filter-status" onchange="renderMaterials()"
+          class="px-4 py-2.5 rounded-xl border border-slate-200 focus:border-primary-500 focus:ring-2 focus:ring-primary-200 outline-none text-sm bg-white cursor-pointer">
+          <option value="all">ทุกสถานะ</option>
+          <option value="รออนุมัติ">รออนุมัติ</option>
+          <option value="อนุมัติแล้ว">อนุมัติแล้ว</option>
+          <option value="ไม่อนุมัติ">ไม่อนุมัติ</option>
+        </select>
+        <!-- Add Button -->
+        <button onclick="openAddModal()" id="btn-add"
+          class="btn-gradient-primary text-white px-5 py-2.5 rounded-xl font-semibold text-sm flex items-center justify-center gap-2 whitespace-nowrap">
+          <i data-lucide="plus-circle" class="w-4 h-4"></i>
+          เพิ่มรายการ
+        </button>
+      </div>
+    </section>
+
+    <!-- Material Cards Grid -->
+    <section id="material-list" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5 mb-8">
+      <!-- Cards rendered here by JS -->
+    </section>
+
+    <!-- Empty State -->
+    <div id="empty-state" class="hidden text-center py-16 fade-in">
+      <div class="bg-slate-100 w-24 h-24 rounded-full flex items-center justify-center mx-auto mb-5">
+        <i data-lucide="inbox" class="w-12 h-12 text-slate-300"></i>
+      </div>
+      <h3 class="text-lg font-semibold text-slate-500 mb-2">ยังไม่มีรายการวัสดุ</h3>
+      <p class="text-slate-400 text-sm mb-5">กดปุ่ม "เพิ่มรายการ" เพื่อเริ่มต้นใช้งาน</p>
+      <button onclick="openAddModal()"
+        class="btn-gradient-primary text-white px-6 py-2.5 rounded-xl font-semibold text-sm inline-flex items-center gap-2">
+        <i data-lucide="plus-circle" class="w-4 h-4"></i> เพิ่มรายการแรก
+      </button>
+    </div>
+
+    <!-- Loading State -->
+    <div id="loading-state" class="hidden text-center py-16">
+      <div class="spinner mx-auto mb-4"></div>
+      <p class="text-slate-400 text-sm">กำลังโหลดข้อมูล...</p>
+    </div>
+
+  </main>
+
+  <!-- ==================== FLOATING ACTION BUTTON (Mobile) ==================== -->
+  <button onclick="openAddModal()" id="fab-add"
+    class="fab fixed bottom-24 right-6 z-40 w-14 h-14 rounded-full btn-gradient-primary text-white flex items-center justify-center lg:hidden">
+    <i data-lucide="plus" class="w-7 h-7"></i>
+  </button>
+
+  <!-- ==================== MODAL: Add / Edit Material ==================== -->
+  <div id="modal-form" class="fixed inset-0 z-50 hidden">
+    <div class="absolute inset-0 bg-black/50 backdrop-blur-sm" onclick="closeModal()"></div>
+    <div class="absolute inset-0 flex items-center justify-center p-4">
+      <div class="glass-modal w-full max-w-lg rounded-3xl shadow-2xl border border-white/60 overflow-hidden slide-up max-h-[90vh] flex flex-col">
+        <!-- Modal Header -->
+        <div class="hero-gradient px-6 py-5 flex items-center justify-between shrink-0">
+          <div class="flex items-center gap-3">
+            <div class="bg-white/20 p-2 rounded-xl">
+              <i data-lucide="clipboard-list" class="w-5 h-5 text-white"></i>
+            </div>
+            <h2 id="modal-title" class="text-lg font-bold text-white">เพิ่มรายการวัสดุ</h2>
+          </div>
+          <button onclick="closeModal()" class="text-white/80 hover:text-white transition-colors">
+            <i data-lucide="x" class="w-5 h-5"></i>
+          </button>
+        </div>
+        
+        <!-- Modal Body (Scrollable) -->
+        <div class="p-6 space-y-4 overflow-y-auto custom-scrollbar">
+          <input type="hidden" id="form-id" />
+
+          <div>
+            <label class="block text-sm font-semibold text-slate-700 mb-1.5">ชื่อวัสดุ <span class="text-red-500">*</span></label>
+            <input type="text" id="form-material" placeholder="เช่น เหล็กเส้น SD40, ปูนซีเมนต์ปอร์ตแลนด์"
+              class="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:border-primary-500 focus:ring-2 focus:ring-primary-200 outline-none transition-all text-sm" />
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-sm font-semibold text-slate-700 mb-1.5">ชื่อผู้ขออนุมัติ <span class="text-red-500">*</span></label>
+              <input type="text" id="form-requester" placeholder="ชื่อ-นามสกุล"
+                class="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:border-primary-500 focus:ring-2 focus:ring-primary-200 outline-none transition-all text-sm" />
+            </div>
+            <div>
+              <label class="block text-sm font-semibold text-slate-700 mb-1.5">หน่วยงาน <span class="text-red-500">*</span></label>
+              <select id="form-agency"
+                class="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:border-primary-500 focus:ring-2 focus:ring-primary-200 outline-none text-sm bg-white cursor-pointer">
+                <option value="">-- เลือกหน่วยงาน --</option>
+                <option value="ผู้รับจ้าง">ผู้รับจ้าง</option>
+                <option value="ผู้ควบคุมงาน">ผู้ควบคุมงาน</option>
+              </select>
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-sm font-semibold text-slate-700 mb-1.5">รายละเอียด / คุณสมบัติวัสดุ</label>
+            <textarea id="form-details" rows="3" placeholder="ระบุรายละเอียดเพิ่มเติม เช่น ขนาด, จำนวน, มาตรฐาน..."
+              class="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:border-primary-500 focus:ring-2 focus:ring-primary-200 outline-none transition-all text-sm resize-none"></textarea>
+          </div>
+          
+          <!-- File Upload Section -->
+          <div>
+            <label class="block text-sm font-semibold text-slate-700 mb-1.5">แนบไฟล์ / รูปถ่าย (รูปภาพ, PDF, ฯลฯ)</label>
+            
+            <div id="drop-zone" class="drop-zone rounded-xl p-6 text-center cursor-pointer bg-slate-50 hover:bg-slate-100" onclick="document.getElementById('form-files').click()">
+              <i data-lucide="upload-cloud" class="w-10 h-10 mx-auto text-slate-400 mb-2"></i>
+              <p class="text-sm text-slate-600 font-medium mb-1">คลิกเพื่อเลือกไฟล์ หรือลากไฟล์มาวางที่นี่</p>
+              <p class="text-xs text-slate-400">รองรับไฟล์รูปภาพ (JPG, PNG) และเอกสาร (PDF, DOCX) ขนาดไม่เกิน 5MB</p>
+              <input type="file" id="form-files" class="hidden" multiple accept="image/*,.pdf,.doc,.docx,.xls,.xlsx" onchange="handleFileSelect(event)" />
+            </div>
+            
+            <!-- File Previews Container -->
+            <div id="file-preview-container" class="mt-3 flex flex-col gap-2 empty:hidden">
+              <!-- Previews injected via JS -->
+            </div>
+          </div>
+
+        </div>
+        
+        <!-- Modal Footer -->
+        <div class="px-6 py-4 bg-white/80 border-t border-slate-100 flex gap-3 shrink-0">
+          <button onclick="closeModal()"
+            class="flex-1 px-4 py-2.5 rounded-xl border-2 border-slate-200 text-slate-600 font-semibold text-sm hover:bg-slate-50 transition-colors">
+            ยกเลิก
+          </button>
+          <button onclick="saveRecord()" id="btn-save"
+            class="flex-1 btn-gradient-primary text-white px-4 py-2.5 rounded-xl font-semibold text-sm flex items-center justify-center gap-2">
+            <i data-lucide="save" class="w-4 h-4"></i>
+            <span id="btn-save-text">บันทึก</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== FOOTER ==================== -->
+  <footer class="footer-gradient text-white mt-auto">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+      <div class="flex flex-col sm:flex-row items-center justify-center gap-1 text-center">
+        <p class="text-sm text-indigo-200">
+          Copyright &copy;2026 ระบบอนุมัติวัสดุของงานก่อสร้าง
+          <span class="text-indigo-400 mx-1">|</span>
+          ออกแบบโดยนายเจษฎาภรณ์ เสนอินทร์
+        </p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ==================== JAVASCRIPT ==================== -->
+  <script>
+    // ============================================================
+    // STATE & CONFIG
+    // ============================================================
+    let materials = [];
+    let editingId = null;
+    let pendingUploadFiles = []; // Store new files selected by user
+    let currentRole = localStorage.getItem('app_role') || 'user';
+    const ADMIN_PIN = '3468';
+    const STORAGE_KEY = 'material_approvals_data';
+    const GAS_URL_KEY = 'gas_web_app_url';
+
+    function getGasUrl() {
+      return localStorage.getItem(GAS_URL_KEY) || '';
+    }
+    function isConnected() {
+      return getGasUrl().trim().length > 0;
+    }
+
+    // ============================================================
+    // INITIALIZATION
+    // ============================================================
+    document.addEventListener('DOMContentLoaded', () => {
+      lucide.createIcons();
+      updateRoleUI();
+      updateConnectionBadge();
+      setupDragAndDrop();
+      loadData();
+    });
+
+    function updateConnectionBadge() {
+      const badge = document.getElementById('connection-badge');
+      if (isConnected()) {
+        badge.className = 'flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium bg-emerald-500/20 text-emerald-200';
+        badge.innerHTML = '<span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span><span class="hidden sm:inline">Google Sheets</span>';
+      } else {
+        badge.className = 'flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium bg-amber-500/20 text-amber-200';
+        badge.innerHTML = '<span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span><span class="hidden sm:inline">Mock Mode</span>';
+      }
+      lucide.createIcons();
+    }
+
+    // ============================================================
+    // ROLE MANAGEMENT
+    // ============================================================
+    async function toggleRole() {
+      if (currentRole === 'admin') {
+        currentRole = 'user';
+        localStorage.setItem('app_role', 'user');
+        updateRoleUI();
+        renderMaterials();
+        Swal.fire({ icon: 'info', title: 'เปลี่ยนบทบาท', text: 'สลับเป็น ผู้ใช้ทั่วไป แล้ว', timer: 1500, showConfirmButton: false });
+      } else {
+        const { value: pin } = await Swal.fire({
+          title: '🛡️ ยืนยันสิทธิ์ผู้ดูแลระบบ',
+          input: 'password',
+          inputLabel: 'กรุณาใส่รหัสผ่าน (PIN)',
+          inputPlaceholder: 'รหัสผ่าน 4 หลัก',
+          showCancelButton: true,
+          confirmButtonText: 'ยืนยัน',
+          cancelButtonText: 'ยกเลิก',
+          confirmButtonColor: '#6366f1',
+          customClass: { popup: 'font-sarabun' }
+        });
+        
+        if (pin) {
+          if (pin === ADMIN_PIN) {
+            currentRole = 'admin';
+            localStorage.setItem('app_role', 'admin');
+            updateRoleUI();
+            renderMaterials();
+            Swal.fire({ icon: 'success', title: 'เข้าสู่ระบบสำเร็จ', text: 'สลับเป็น ผู้ดูแลระบบ แล้ว', timer: 1500, showConfirmButton: false });
+          } else {
+            Swal.fire({ icon: 'error', title: 'รหัสผ่านไม่ถูกต้อง', text: 'กรุณาลองใหม่อีกครั้ง', confirmButtonColor: '#ef4444' });
+          }
+        }
+      }
+    }
+
+    function updateRoleUI() {
+      const roleText = document.getElementById('role-text');
+      const roleIcon = document.getElementById('role-icon');
+      
+      if (currentRole === 'admin') {
+        roleText.textContent = 'ผู้ดูแลระบบ';
+        roleIcon.setAttribute('data-lucide', 'shield-check');
+        document.getElementById('btn-role').classList.add('text-amber-300');
+      } else {
+        roleText.textContent = 'ผู้ใช้ทั่วไป';
+        roleIcon.setAttribute('data-lucide', 'user');
+        document.getElementById('btn-role').classList.remove('text-amber-300');
+      }
+      lucide.createIcons();
+    }
+
+    // ============================================================
+    // FILE UPLOAD HANDLING (Drag & Drop + Input)
+    // ============================================================
+    function setupDragAndDrop() {
+      const dropZone = document.getElementById('drop-zone');
+      
+      ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+        dropZone.addEventListener(eventName, preventDefaults, false);
+      });
+      function preventDefaults(e) {
+        e.preventDefault();
+        e.stopPropagation();
+      }
+      
+      ['dragenter', 'dragover'].forEach(eventName => {
+        dropZone.addEventListener(eventName, () => dropZone.classList.add('dragover'), false);
+      });
+      
+      ['dragleave', 'drop'].forEach(eventName => {
+        dropZone.addEventListener(eventName, () => dropZone.classList.remove('dragover'), false);
+      });
+      
+      dropZone.addEventListener('drop', (e) => {
+        const dt = e.dataTransfer;
+        const files = dt.files;
+        handleFiles(files);
+      }, false);
+    }
+
+    function handleFileSelect(event) {
+      handleFiles(event.target.files);
+      event.target.value = ''; // Reset input
+    }
+
+    async function handleFiles(files) {
+      if (!files || files.length === 0) return;
+      
+      const allowedSizes = 5 * 1024 * 1024; // 5MB limit per file
+      
+      for (let i = 0; i < files.length; i++) {
+        const file = files[i];
+        
+        if (file.size > allowedSizes) {
+          Swal.fire({ icon: 'error', title: 'ไฟล์มีขนาดใหญ่เกินไป', text: `ไฟล์ ${file.name} มีขนาดใหญ่กว่า 5MB`, confirmButtonColor: '#6366f1' });
+          continue;
+        }
+        
+        try {
+          const base64Data = await readFileAsBase64(file);
+          // extract only base64 part, strip "data:image/jpeg;base64," 
+          const base64String = base64Data.split(',')[1];
+          
+          pendingUploadFiles.push({
+            fileName: file.name,
+            mimeType: file.type || 'application/octet-stream',
+            base64: base64String,
+            dataUrl: base64Data, // For preview only
+            isNew: true
+          });
+        } catch (error) {
+          console.error("Error reading file:", error);
+        }
+      }
+      
+      renderFilePreviews();
+    }
+
+    function readFileAsBase64(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = error => reject(error);
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function removePendingFile(index) {
+      pendingUploadFiles.splice(index, 1);
+      renderFilePreviews();
+    }
+
+    async function removeExistingFile(materialId, fileIndex) {
+      const result = await Swal.fire({
+        title: 'ยืนยันการลบไฟล์',
+        text: "คุณต้องการลบไฟล์แนบนี้ใช่หรือไม่?",
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonColor: '#ef4444',
+        cancelButtonColor: '#94a3b8',
+        confirmButtonText: 'ลบไฟล์',
+        cancelButtonText: 'ยกเลิก',
+        reverseButtons: true
+      });
+
+      if (result.isConfirmed) {
+        // Find material
+        const item = materials.find(m => m.ID === materialId);
+        if (!item) return;
+
+        // API Call
+        const apiResult = await apiPost({ action: 'deleteFile', id: materialId, fileIndex: fileIndex });
+        if (!isConnected() || apiResult) {
+          // Update local state
+          item.Files.splice(fileIndex, 1);
+          saveMockData();
+          renderFilePreviews(item.Files);
+          renderMaterials();
+        }
+      }
+    }
+
+    function renderFilePreviews(existingFiles = []) {
+      const container = document.getElementById('file-preview-container');
+      container.innerHTML = '';
+      
+      // Render existing files (from server/mock)
+      if (editingId && existingFiles.length > 0) {
+        existingFiles.forEach((file, index) => {
+          const isImage = file.type && file.type.startsWith('image/');
+          const icon = isImage ? 'image' : 'file';
+          const viewUrl = file.url || file.dataUrl || file.base64; // base64 fallback for old mock data
+          
+          container.innerHTML += `
+            <div class="flex items-center justify-between p-3 bg-slate-50 border border-slate-200 rounded-xl">
+              <div class="flex items-center gap-3 overflow-hidden">
+                <div class="w-10 h-10 rounded-lg bg-indigo-100 flex items-center justify-center shrink-0">
+                  <i data-lucide="${icon}" class="w-5 h-5 text-indigo-600"></i>
+                </div>
+                <div class="min-w-0">
+                  <p class="text-sm font-medium text-slate-700 truncate">${escapeHtml(file.name)}</p>
+                  <a href="${viewUrl}" target="_blank" class="text-xs text-indigo-600 hover:underline">ดูไฟล์</a>
+                </div>
+              </div>
+              <button onclick="removeExistingFile('${editingId}', ${index})" class="p-2 text-slate-400 hover:text-red-500 transition-colors" title="ลบไฟล์">
+                <i data-lucide="trash-2" class="w-4 h-4"></i>
+              </button>
+            </div>
+          `;
+        });
+      }
+
+      // Render new pending files
+      pendingUploadFiles.forEach((file, index) => {
+        const isImage = file.mimeType.startsWith('image/');
+        const icon = isImage ? 'image' : 'file';
+        
+        container.innerHTML += `
+          <div class="flex items-center justify-between p-3 bg-blue-50 border border-blue-200 rounded-xl">
+            <div class="flex items-center gap-3 overflow-hidden">
+              <div class="w-10 h-10 rounded-lg bg-blue-100 flex items-center justify-center shrink-0">
+                ${isImage 
+                  ? `<img src="${file.dataUrl}" class="w-full h-full object-cover rounded-lg" alt="preview">` 
+                  : `<i data-lucide="${icon}" class="w-5 h-5 text-blue-600"></i>`}
+              </div>
+              <div class="min-w-0">
+                <p class="text-sm font-medium text-slate-700 truncate">${escapeHtml(file.fileName)}</p>
+                <p class="text-xs text-blue-600">รอการอัปโหลด...</p>
+              </div>
+            </div>
+            <button onclick="removePendingFile(${index})" class="p-2 text-slate-400 hover:text-red-500 transition-colors" title="ยกเลิก">
+              <i data-lucide="x" class="w-4 h-4"></i>
+            </button>
+          </div>
+        `;
+      });
+      
+      lucide.createIcons();
+    }
+
+    // ============================================================
+    // DATA LAYER (Mock + GAS)
+    // ============================================================
+    async function loadData() {
+      showLoading(true);
+      try {
+        if (isConnected()) {
+          const res = await fetch(getGasUrl());
+          const json = await res.json();
+          if (json.status === 'success') {
+            materials = json.data || [];
+            saveMockData();
+          } else {
+            throw new Error(json.message);
+          }
+        } else {
+          // Load from localStorage
+          const stored = localStorage.getItem(STORAGE_KEY);
+          materials = stored ? JSON.parse(stored) : [];
+        }
+      } catch (err) {
+        console.error('Load error:', err);
+        // Fallback to local
+        const stored = localStorage.getItem(STORAGE_KEY);
+        materials = stored ? JSON.parse(stored) : [];
+      }
+      showLoading(false);
+      updateDashboard();
+      renderMaterials();
+    }
+
+    function saveMockData() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(materials));
+    }
+
+    function generateId() {
+      return 'M' + Date.now().toString(36) + Math.random().toString(36).substr(2, 5);
+    }
+
+    async function apiPost(payload) {
+      if (isConnected()) {
+        try {
+          const res = await fetch(getGasUrl(), {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify(payload),
+          });
+          const json = await res.json();
+          if (json.status !== 'success') {
+            throw new Error(json.message);
+          }
+          return json;
+        } catch (err) {
+          console.error('API Error:', err);
+          Swal.fire({ icon: 'error', title: 'เกิดข้อผิดพลาด', text: err.message, confirmButtonColor: '#6366f1' });
+          return null;
+        }
+      }
+      return { status: 'success' };
+    }
+
+    // ============================================================
+    // DASHBOARD
+    // ============================================================
+    function updateDashboard() {
+      const total = materials.length;
+      const pending = materials.filter(m => m.Status === 'รออนุมัติ').length;
+      const approved = materials.filter(m => m.Status === 'อนุมัติแล้ว').length;
+      const rejected = materials.filter(m => m.Status === 'ไม่อนุมัติ').length;
+
+      animateCounter('stat-total', total);
+      animateCounter('stat-pending', pending);
+      animateCounter('stat-approved', approved);
+      animateCounter('stat-rejected', rejected);
+    }
+
+    function animateCounter(elementId, target) {
+      const el = document.getElementById(elementId);
+      const current = parseInt(el.textContent) || 0;
+      if (current === target) return;
+
+      const duration = 500;
+      const step = (target - current) / (duration / 16);
+      let value = current;
+
+      const timer = setInterval(() => {
+        value += step;
+        if ((step > 0 && value >= target) || (step < 0 && value <= target)) {
+          value = target;
+          clearInterval(timer);
+        }
+        el.textContent = Math.round(value);
+      }, 16);
+    }
+
+    // ============================================================
+    // RENDER MATERIAL CARDS
+    // ============================================================
+    function renderMaterials() {
+      const container = document.getElementById('material-list');
+      const emptyState = document.getElementById('empty-state');
+      const searchVal = document.getElementById('search-input').value.toLowerCase().trim();
+      const agencyFilter = document.getElementById('filter-agency').value;
+      const statusFilter = document.getElementById('filter-status').value;
+
+      let filtered = materials.filter(m => {
+        const matchSearch = !searchVal ||
+          (m.MaterialName || '').toLowerCase().includes(searchVal) ||
+          (m.RequesterName || '').toLowerCase().includes(searchVal) ||
+          (m.Agency || '').toLowerCase().includes(searchVal) ||
+          (m.Details || '').toLowerCase().includes(searchVal);
+        const matchAgency = agencyFilter === 'all' || m.Agency === agencyFilter;
+        const matchStatus = statusFilter === 'all' || m.Status === statusFilter;
+        return matchSearch && matchAgency && matchStatus;
+      });
+
+      // Sort newest first
+      filtered.sort((a, b) => {
+        const da = new Date(a.Timestamp || 0);
+        const db = new Date(b.Timestamp || 0);
+        return db - da;
+      });
+
+      if (filtered.length === 0) {
+        container.innerHTML = '';
+        emptyState.classList.remove('hidden');
+        return;
+      }
+
+      emptyState.classList.add('hidden');
+
+      container.innerHTML = filtered.map((m, idx) => {
+        const statusClass = m.Status === 'รออนุมัติ' ? 'status-pending' :
+                           m.Status === 'อนุมัติแล้ว' ? 'status-approved' : 'status-rejected';
+        const statusIcon = m.Status === 'รออนุมัติ' ? 'clock' :
+                          m.Status === 'อนุมัติแล้ว' ? 'check-circle' : 'x-circle';
+        const badgeAnim = m.Status === 'รออนุมัติ' ? 'badge-pending' : '';
+        const agencyColor = m.Agency === 'ผู้รับจ้าง' ? 'bg-blue-100 text-blue-700 border border-blue-300' : 'bg-purple-100 text-purple-700 border border-purple-300';
+        const agencyIcon = m.Agency === 'ผู้รับจ้าง' ? 'building-2' : 'shield-check';
+        const dateStr = m.Timestamp ? formatDate(m.Timestamp) : '-';
+        
+        // Handle files display
+        let filesHtml = '';
+        if (m.Files && m.Files.length > 0) {
+          const fileLinks = m.Files.map(f => {
+            const isImage = f.type && f.type.startsWith('image/');
+            const icon = isImage ? 'image' : 'paperclip';
+            const fileUrl = f.url || f.dataUrl || f.base64; // fallback for old mocks
+            
+            return `
+              <a href="${fileUrl}" target="_blank" rel="noopener noreferrer" 
+                 class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-slate-50 border border-slate-200 hover:bg-slate-100 hover:border-slate-300 rounded-lg text-xs font-medium text-slate-600 transition-colors">
+                <i data-lucide="${icon}" class="w-3.5 h-3.5 text-indigo-500"></i>
+                <span class="truncate max-w-[120px]">${escapeHtml(f.name)}</span>
+              </a>
+            `;
+          }).join('');
+          
+          filesHtml = `
+            <div class="mt-3 pt-3 border-t border-slate-100 border-dashed">
+              <p class="text-xs font-semibold text-slate-400 mb-2">ไฟล์แนบ / รูปถ่าย (${m.Files.length})</p>
+              <div class="flex flex-wrap gap-2">
+                ${fileLinks}
+              </div>
+            </div>
+          `;
+        }
+
+        return `
+        <div class="bg-white rounded-2xl shadow-md border border-slate-100 overflow-hidden card-hover slide-up flex flex-col h-full" style="animation-delay: ${idx * 0.05}s">
+          <!-- Card Header -->
+          <div class="px-5 pt-5 pb-3 flex items-start justify-between gap-3">
+            <div class="flex-1 min-w-0">
+              <h3 class="text-base font-bold text-slate-800 truncate mb-1">${escapeHtml(m.MaterialName || '-')}</h3>
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="${statusClass} ${badgeAnim} inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold">
+                  <i data-lucide="${statusIcon}" class="w-3 h-3"></i>
+                  ${m.Status}
+                </span>
+                <span class="${agencyColor} inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold">
+                  <i data-lucide="${agencyIcon}" class="w-3 h-3"></i>
+                  ${escapeHtml(m.Agency || '-')}
+                </span>
+              </div>
+            </div>
+          </div>
+          <!-- Card Body -->
+          <div class="px-5 pb-3 flex-1 space-y-2">
+            <div class="flex items-center gap-2 text-sm text-slate-600">
+              <i data-lucide="user" class="w-4 h-4 text-slate-400 shrink-0"></i>
+              <span class="font-medium">ผู้ขอ:</span>
+              <span class="truncate">${escapeHtml(m.RequesterName || '-')}</span>
+            </div>
+            ${m.Details ? `
+            <div class="flex items-start gap-2 text-sm text-slate-500">
+              <i data-lucide="file-text" class="w-4 h-4 text-slate-400 shrink-0 mt-0.5"></i>
+              <span class="line-clamp-2">${escapeHtml(m.Details)}</span>
+            </div>` : ''}
+            ${m.ApproverComment ? `
+            <div class="flex items-start gap-2 text-sm text-indigo-600 bg-indigo-50 rounded-lg p-2 mt-2">
+              <i data-lucide="message-square" class="w-4 h-4 shrink-0 mt-0.5"></i>
+              <span class="line-clamp-2"><strong>ความเห็นกรรมการ:</strong> ${escapeHtml(m.ApproverComment)}</span>
+            </div>` : ''}
+            
+            ${filesHtml}
+            
+            <div class="flex items-center gap-2 text-xs text-slate-400 pt-2">
+              <i data-lucide="calendar" class="w-3.5 h-3.5"></i>
+              <span>${dateStr}</span>
+            </div>
+            ${m.ApprovedDate ? `<div class="text-xs text-slate-400 ml-5">จัดการเมื่อ: ${formatDate(m.ApprovedDate)}</div>` : ''}
+          </div>
+          <!-- Card Actions -->
+          <div class="px-5 pb-4 pt-2 flex gap-2 border-t border-slate-50 mt-auto">
+            ${(m.Status === 'รออนุมัติ' && currentRole === 'admin') ? `
+            <button onclick="openApproveDialog('${m.ID}')"
+              class="flex-1 btn-gradient-success text-white py-2 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5">
+              <i data-lucide="check" class="w-3.5 h-3.5"></i> อนุมัติ
+            </button>
+            <button onclick="openRejectDialog('${m.ID}')"
+              class="flex-1 btn-gradient-danger text-white py-2 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5">
+              <i data-lucide="x" class="w-3.5 h-3.5"></i> ไม่อนุมัติ
+            </button>` : `
+            <div class="flex-1"></div>
+            `}
+            
+            ${(currentRole === 'admin' || m.Status === 'รออนุมัติ') ? `
+            <button onclick="editRecord('${m.ID}')"
+              class="px-3 py-2 rounded-xl border border-slate-200 text-slate-500 hover:bg-slate-50 hover:text-primary-600 transition-all text-xs font-semibold flex items-center gap-1.5">
+              <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+            </button>
+            <button onclick="deleteRecord('${m.ID}')"
+              class="px-3 py-2 rounded-xl border border-red-200 text-red-400 hover:bg-red-50 hover:text-red-600 transition-all text-xs font-semibold flex items-center gap-1.5">
+              <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+            </button>
+            ` : ''}
+          </div>
+        </div>`;
+      }).join('');
+
+      lucide.createIcons();
+    }
+
+    // ============================================================
+    // MODAL LOGIC
+    // ============================================================
+    function openAddModal() {
+      editingId = null;
+      document.getElementById('modal-title').textContent = 'เพิ่มรายการวัสดุ';
+      document.getElementById('btn-save-text').textContent = 'บันทึกข้อมูล';
+      clearForm();
+      renderFilePreviews();
+      document.getElementById('modal-form').classList.remove('hidden');
+      document.getElementById('form-material').focus();
+      lucide.createIcons();
+    }
+
+    function editRecord(id) {
+      const item = materials.find(m => m.ID === id);
+      if (!item) return;
+      editingId = id;
+      document.getElementById('modal-title').textContent = 'แก้ไขรายการวัสดุ';
+      document.getElementById('btn-save-text').textContent = 'บันทึกการแก้ไข';
+      
+      clearForm();
+      document.getElementById('form-id').value = id;
+      document.getElementById('form-material').value = item.MaterialName || '';
+      document.getElementById('form-requester').value = item.RequesterName || '';
+      document.getElementById('form-agency').value = item.Agency || '';
+      document.getElementById('form-details').value = item.Details || '';
+      
+      renderFilePreviews(item.Files || []);
+      
+      document.getElementById('modal-form').classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function closeModal() {
+      document.getElementById('modal-form').classList.add('hidden');
+      editingId = null;
+      clearForm();
+    }
+
+    function clearForm() {
+      document.getElementById('form-id').value = '';
+      document.getElementById('form-material').value = '';
+      document.getElementById('form-requester').value = '';
+      document.getElementById('form-agency').value = '';
+      document.getElementById('form-details').value = '';
+      document.getElementById('form-files').value = '';
+      pendingUploadFiles = [];
+    }
+
+    // ============================================================
+    // SAVE RECORD (Add / Edit)
+    // ============================================================
+    async function saveRecord() {
+      const materialName = document.getElementById('form-material').value.trim();
+      const requesterName = document.getElementById('form-requester').value.trim();
+      const agency = document.getElementById('form-agency').value;
+      const details = document.getElementById('form-details').value.trim();
+
+      // Validation
+      if (!materialName) {
+        Swal.fire({ icon: 'warning', title: 'กรุณากรอกข้อมูล', text: 'กรุณาระบุชื่อวัสดุ', confirmButtonColor: '#6366f1' });
+        return;
+      }
+      if (!requesterName) {
+        Swal.fire({ icon: 'warning', title: 'กรุณากรอกข้อมูล', text: 'กรุณาระบุชื่อผู้ขออนุมัติ', confirmButtonColor: '#6366f1' });
+        return;
+      }
+      if (!agency) {
+        Swal.fire({ icon: 'warning', title: 'กรุณากรอกข้อมูล', text: 'กรุณาเลือกหน่วยงาน', confirmButtonColor: '#6366f1' });
+        return;
+      }
+
+      // UX: Show loading on button
+      const btnSave = document.getElementById('btn-save');
+      const originalBtnHtml = btnSave.innerHTML;
+      btnSave.disabled = true;
+      btnSave.innerHTML = `<i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i> กำลังบันทึก...`;
+      lucide.createIcons();
+
+      try {
+        if (editingId) {
+          // EDIT MODE
+          const data = { materialName, requesterName, agency, details };
+          const result = await apiPost({ action: 'edit', id: editingId, data });
+          
+          if (!isConnected() || result) {
+            const idx = materials.findIndex(m => m.ID === editingId);
+            if (idx >= 0) {
+              materials[idx].MaterialName = materialName;
+              materials[idx].RequesterName = requesterName;
+              materials[idx].Agency = agency;
+              materials[idx].Details = details;
+            }
+            
+            // Handle pending file uploads for existing record
+            if (pendingUploadFiles.length > 0) {
+              if (isConnected()) {
+                const uploadResult = await apiPost({ action: 'uploadFiles', id: editingId, files: pendingUploadFiles });
+                if (uploadResult && uploadResult.data && uploadResult.data.Files) {
+                  materials[idx].Files = uploadResult.data.Files;
+                }
+              } else {
+                // Mock mode upload
+                if (!materials[idx].Files) materials[idx].Files = [];
+                const mockUploads = pendingUploadFiles.map(f => ({
+                  name: f.fileName,
+                  type: f.mimeType,
+                  dataUrl: f.dataUrl // Store base64 data URL for preview in mock mode
+                }));
+                materials[idx].Files = [...materials[idx].Files, ...mockUploads];
+              }
+            }
+            
+            saveMockData();
+            closeModal();
+            updateDashboard();
+            renderMaterials();
+            Swal.fire({
+              icon: 'success', title: 'อัปเดตสำเร็จ!', text: 'แก้ไขรายการวัสดุเรียบร้อย',
+              confirmButtonColor: '#6366f1', timer: 2000, timerProgressBar: true
+            });
+          }
+        } else {
+          // ADD MODE
+          const newId = generateId();
+          const data = { materialName, requesterName, agency, details, files: pendingUploadFiles };
+          const payload = { action: 'add', data };
+          
+          const result = await apiPost(payload);
+          
+          if (!isConnected() || result) {
+            // Reconstruct item for local state
+            let newFiles = [];
+            if (isConnected() && result && result.data && result.data.Files) {
+              newFiles = result.data.Files;
+            } else if (!isConnected() && pendingUploadFiles.length > 0) {
+              newFiles = pendingUploadFiles.map(f => ({
+                name: f.fileName,
+                type: f.mimeType,
+                dataUrl: f.dataUrl
+              }));
+            }
+            
+            const newRecord = {
+              ID: (result && result.data && result.data.ID) ? result.data.ID : newId,
+              Timestamp: new Date().toISOString(),
+              MaterialName: materialName,
+              RequesterName: requesterName,
+              Agency: agency,
+              Details: details,
+              Status: 'รออนุมัติ',
+              ApproverComment: '',
+              ApprovedDate: '',
+              Files: newFiles
+            };
+            
+            materials.unshift(newRecord); // Add to top
+            saveMockData();
+            closeModal();
+            updateDashboard();
+            renderMaterials();
+            
+            Swal.fire({
+              icon: 'success', title: 'บันทึกสำเร็จ!', text: 'เพิ่มรายการวัสดุใหม่พร้อมแนบไฟล์เรียบร้อย',
+              confirmButtonColor: '#6366f1', timer: 2000, timerProgressBar: true
+            });
+          }
+        }
+      } finally {
+        // Reset button state
+        btnSave.disabled = false;
+        btnSave.innerHTML = originalBtnHtml;
+        lucide.createIcons();
+      }
+    }
+
+    // ============================================================
+    // DELETE RECORD
+    // ============================================================
+    async function deleteRecord(id) {
+      const item = materials.find(m => m.ID === id);
+      if (!item) return;
+
+      const result = await Swal.fire({
+        icon: 'warning',
+        title: 'ยืนยันการลบ',
+        html: `คุณต้องการลบรายการ <strong>"${escapeHtml(item.MaterialName)}"</strong> ใช่หรือไม่?<br><span class="text-xs text-red-500 mt-2 block">(ไฟล์แนบทั้งหมดจะถูกลบไปด้วย)</span>`,
+        showCancelButton: true,
+        confirmButtonColor: '#ef4444',
+        cancelButtonColor: '#94a3b8',
+        confirmButtonText: '<i class="mr-1">🗑️</i> ลบรายการ',
+        cancelButtonText: 'ยกเลิก',
+        reverseButtons: true
+      });
+
+      if (result.isConfirmed) {
+        const apiResult = await apiPost({ action: 'delete', id });
+        if (!isConnected() || apiResult) {
+          materials = materials.filter(m => m.ID !== id);
+          saveMockData();
+          updateDashboard();
+          renderMaterials();
+          Swal.fire({
+            icon: 'success', title: 'ลบสำเร็จ!', text: 'ลบรายการและไฟล์แนบเรียบร้อย',
+            confirmButtonColor: '#6366f1', timer: 1500, timerProgressBar: true
+          });
+        }
+      }
+    }
+
+    // ============================================================
+    // APPROVE / REJECT
+    // ============================================================
+    async function openApproveDialog(id) {
+      const item = materials.find(m => m.ID === id);
+      if (!item) return;
+
+      const { value: comment } = await Swal.fire({
+        title: '✅ อนุมัติวัสดุ',
+        html: `
+          <div style="text-align:left; font-family: Sarabun, sans-serif;">
+            <p style="margin-bottom:8px; color:#475569;"><strong>วัสดุ:</strong> ${escapeHtml(item.MaterialName)}</p>
+            <p style="margin-bottom:8px; color:#475569;"><strong>ผู้ขอ:</strong> ${escapeHtml(item.RequesterName)}</p>
+            <p style="margin-bottom:16px; color:#475569;"><strong>หน่วยงาน:</strong> ${escapeHtml(item.Agency)}</p>
+          </div>
+        `,
+        input: 'textarea',
+        inputLabel: 'ความเห็นกรรมการตรวจรับ (ถ้ามี)',
+        inputPlaceholder: 'ระบุความเห็น...',
+        inputAttributes: { style: 'font-family: Sarabun, sans-serif;' },
+        showCancelButton: true,
+        confirmButtonText: 'อนุมัติ',
+        cancelButtonText: 'ยกเลิก',
+        confirmButtonColor: '#10b981',
+        cancelButtonColor: '#94a3b8',
+        reverseButtons: true,
+        customClass: { popup: 'font-sarabun' }
+      });
+
+      if (comment !== undefined) {
+        const apiResult = await apiPost({ action: 'approve', id, comment: comment || '' });
+        if (!isConnected() || apiResult) {
+          const idx = materials.findIndex(m => m.ID === id);
+          if (idx >= 0) {
+            materials[idx].Status = 'อนุมัติแล้ว';
+            materials[idx].ApproverComment = comment || '';
+            materials[idx].ApprovedDate = new Date().toISOString();
+          }
+          saveMockData();
+          updateDashboard();
+          renderMaterials();
+          Swal.fire({
+            icon: 'success', title: 'อนุมัติเรียบร้อย!', text: `วัสดุ "${item.MaterialName}" ได้รับการอนุมัติแล้ว`,
+            confirmButtonColor: '#6366f1', timer: 2000, timerProgressBar: true
+          });
+        }
+      }
+    }
+
+    async function openRejectDialog(id) {
+      const item = materials.find(m => m.ID === id);
+      if (!item) return;
+
+      const { value: comment } = await Swal.fire({
+        title: '❌ ไม่อนุมัติวัสดุ',
+        html: `
+          <div style="text-align:left; font-family: Sarabun, sans-serif;">
+            <p style="margin-bottom:8px; color:#475569;"><strong>วัสดุ:</strong> ${escapeHtml(item.MaterialName)}</p>
+            <p style="margin-bottom:8px; color:#475569;"><strong>ผู้ขอ:</strong> ${escapeHtml(item.RequesterName)}</p>
+            <p style="margin-bottom:16px; color:#475569;"><strong>หน่วยงาน:</strong> ${escapeHtml(item.Agency)}</p>
+          </div>
+        `,
+        input: 'textarea',
+        inputLabel: 'เหตุผลที่ไม่อนุมัติ',
+        inputPlaceholder: 'กรุณาระบุเหตุผล...',
+        inputAttributes: { style: 'font-family: Sarabun, sans-serif;' },
+        inputValidator: (val) => { if (!val) return 'กรุณาระบุเหตุผลที่ไม่อนุมัติ'; },
+        showCancelButton: true,
+        confirmButtonText: 'ยืนยันไม่อนุมัติ',
+        cancelButtonText: 'ยกเลิก',
+        confirmButtonColor: '#ef4444',
+        cancelButtonColor: '#94a3b8',
+        reverseButtons: true,
+        customClass: { popup: 'font-sarabun' }
+      });
+
+      if (comment) {
+        const apiResult = await apiPost({ action: 'reject', id, comment });
+        if (!isConnected() || apiResult) {
+          const idx = materials.findIndex(m => m.ID === id);
+          if (idx >= 0) {
+            materials[idx].Status = 'ไม่อนุมัติ';
+            materials[idx].ApproverComment = comment;
+            materials[idx].ApprovedDate = new Date().toISOString();
+          }
+          saveMockData();
+          updateDashboard();
+          renderMaterials();
+          Swal.fire({
+            icon: 'info', title: 'บันทึกผลแล้ว', text: `วัสดุ "${item.MaterialName}" ไม่ได้รับการอนุมัติ`,
+            confirmButtonColor: '#6366f1', timer: 2000, timerProgressBar: true
+          });
+        }
+      }
+    }
+
+    // ============================================================
+    // SETTINGS DIALOG
+    // ============================================================
+    async function openSettings() {
+      const currentUrl = getGasUrl();
+      const { value: url } = await Swal.fire({
+        title: '⚙️ ตั้งค่าการเชื่อมต่อ',
+        html: `
+          <div style="text-align:left; font-family: Sarabun, sans-serif; font-size: 14px; color: #475569;">
+            <p style="margin-bottom:12px;">กรุณาวาง URL ของ Google Apps Script Web App เพื่อเชื่อมต่อกับ Google Sheets</p>
+            <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:12px; padding:12px; margin-bottom:12px;">
+              <p style="font-size:12px; color:#94a3b8; margin-bottom:4px;">📋 ขั้นตอน:</p>
+              <ol style="font-size:12px; color:#64748b; padding-left:16px; margin:0;">
+                <li>สร้าง Google Sheet ใหม่</li>
+                <li>ไปที่ Extensions > Apps Script</li>
+                <li>วางโค้ดจากไฟล์ gas_code.js ล่าสุด</li>
+                <li>Deploy > New deployment > Web app</li>
+                <li>คัดลอก URL มาวางที่นี่</li>
+              </ol>
+            </div>
+            <p style="font-size:12px; color:#94a3b8;">💡 เว้นว่างไว้เพื่อใช้ Mock Mode (ข้อมูลและรูปภาพเก็บในเบราว์เซอร์)</p>
+          </div>
+        `,
+        input: 'url',
+        inputValue: currentUrl,
+        inputPlaceholder: 'https://script.google.com/macros/s/.../exec',
+        inputAttributes: { style: 'font-family: Sarabun, sans-serif; font-size: 14px;' },
+        showCancelButton: true,
+        confirmButtonText: 'บันทึกการตั้งค่า',
+        cancelButtonText: 'ยกเลิก',
+        confirmButtonColor: '#6366f1',
+        cancelButtonColor: '#94a3b8',
+        reverseButtons: true,
+        customClass: { popup: 'font-sarabun' },
+        preConfirm: (inputUrl) => {
+          // Allow empty (mock mode)
+          return inputUrl || '';
+        }
+      });
+
+      if (url !== undefined) {
+        if (url) {
+          localStorage.setItem(GAS_URL_KEY, url);
+        } else {
+          localStorage.removeItem(GAS_URL_KEY);
+        }
+        updateConnectionBadge();
+        loadData();
+        Swal.fire({
+          icon: 'success',
+          title: url ? 'เชื่อมต่อ Google Sheets แล้ว!' : 'ใช้งาน Mock Mode',
+          text: url ? 'ระบบจะดึงข้อมูลจาก Google Sheets และเก็บไฟล์ใน Google Drive' : 'ข้อมูลและไฟล์แนบจะถูกเก็บในเบราว์เซอร์ของคุณ',
+          confirmButtonColor: '#6366f1', timer: 2500, timerProgressBar: true
+        });
+      }
+    }
+
+    // ============================================================
+    // FILTER BY STATUS (Dashboard click)
+    // ============================================================
+    function filterByStatus(status) {
+      const filterEl = document.getElementById('filter-status');
+      filterEl.value = status === 'all' ? 'all' : status;
+      renderMaterials();
+      // Scroll to list
+      document.getElementById('material-list').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    // ============================================================
+    // UTILITY FUNCTIONS
+    // ============================================================
+    function showLoading(show) {
+      document.getElementById('loading-state').classList.toggle('hidden', !show);
+      document.getElementById('material-list').classList.toggle('hidden', show);
+    }
+
+    function formatDate(dateStr) {
+      try {
+        const d = new Date(dateStr);
+        if (isNaN(d.getTime())) return dateStr;
+        return d.toLocaleDateString('th-TH', {
+          year: 'numeric', month: 'short', day: 'numeric',
+          hour: '2-digit', minute: '2-digit'
+        });
+      } catch { return dateStr; }
+    }
+
+    function escapeHtml(str) {
+      if (!str) return '';
+      const map = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' };
+      return str.replace(/[&<>"']/g, c => map[c]);
+    }
+  </script>
+</body>
+</html>
